@@ -185,6 +185,14 @@ export async function purgeExpiredLeads(days: number): Promise<number> {
 /* ------------------------------------------------------------------ */
 
 export async function listPosts(opts: { publishedOnly?: boolean } = {}): Promise<Post[]> {
+  if (opts.publishedOnly) {
+    // 공개 페이지는 DB 장애 시에도 렌더링되도록 빈 목록으로 대체
+    try { return await listPostsRaw(opts); } catch (e) { console.error("[posts] read failed", e); return []; }
+  }
+  return listPostsRaw(opts);
+}
+
+async function listPostsRaw(opts: { publishedOnly?: boolean }): Promise<Post[]> {
   let posts: Post[];
   if (storeBackend === "supabase") {
     posts = await sb<Post[]>(`posts?select=*${opts.publishedOnly ? "&published=eq.true" : ""}&order=published_at.desc.nullslast`, opts.publishedOnly ? { revalidate: 60, tags: ["posts"] } : {});
@@ -197,8 +205,10 @@ export async function listPosts(opts: { publishedOnly?: boolean } = {}): Promise
 
 export async function getPost(slug: string): Promise<Post | null> {
   if (storeBackend === "supabase") {
-    const rows = await sb<Post[]>(`posts?slug=eq.${encodeURIComponent(slug)}&select=*`, { revalidate: 60, tags: ["posts"] });
-    return rows[0] || null;
+    try {
+      const rows = await sb<Post[]>(`posts?slug=eq.${encodeURIComponent(slug)}&select=*`, { revalidate: 60, tags: ["posts"] });
+      return rows[0] || null;
+    } catch (e) { console.error("[posts] get failed", e); return null; }
   }
   return (await readLocal()).posts.find((p) => p.slug === slug) || null;
 }
@@ -224,6 +234,13 @@ export async function deletePost(slug: string) {
 /* ------------------------------------------------------------------ */
 
 export async function listPortfolio(opts: { publishedOnly?: boolean } = {}): Promise<PortfolioItem[]> {
+  if (opts.publishedOnly) {
+    try { return await listPortfolioRaw(opts); } catch (e) { console.error("[portfolio] read failed", e); return []; }
+  }
+  return listPortfolioRaw(opts);
+}
+
+async function listPortfolioRaw(opts: { publishedOnly?: boolean }): Promise<PortfolioItem[]> {
   let items: PortfolioItem[];
   if (storeBackend === "supabase") items = await sb<PortfolioItem[]>("portfolio?select=*&order=created_at.desc", opts.publishedOnly ? { revalidate: 60, tags: ["portfolio"] } : {});
   else items = (await readLocal()).portfolio;
