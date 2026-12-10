@@ -18,7 +18,7 @@ const urlOrNull = (v: string) => (v && /^https?:\/\//i.test(v) ? v : null);
 /* ---------- auth ---------- */
 const attempts = new Map<string, { n: number; until: number }>();
 export async function loginAction(_prev: { error?: string } | undefined, fd: FormData) {
-  if (!adminConfigured()) return { error: "관리자 환경변수(ADMIN_PASSWORD, ADMIN_SESSION_SECRET)가 설정되지 않았습니다." };
+  if (!adminConfigured()) return { error: "관리자 비밀번호(ADMIN_PASSWORD, 8자 이상)가 설정되지 않았습니다." };
   const ip = ((await headers()).get("x-forwarded-for") || "local").split(",")[0];
   const a = attempts.get(ip);
   if (a && a.until > Date.now()) return { error: "로그인 시도가 많습니다. 10분 후 다시 시도해 주세요." };

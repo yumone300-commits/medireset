@@ -5,14 +5,20 @@ import { cookies } from "next/headers";
 export const SESSION_COOKIE = "mr_admin";
 const MAX_AGE = 60 * 60 * 8; // 8시간
 
+/**
+ * 세션 서명 키. ADMIN_SESSION_SECRET(32자 이상)을 권장하며,
+ * 없으면 관리자 비밀번호 + Supabase 서버 키로부터 파생합니다(비밀번호 변경 시 모든 세션 만료).
+ */
 function secret() {
   const s = process.env.ADMIN_SESSION_SECRET;
-  if (!s || s.length < 32) throw new Error("ADMIN_SESSION_SECRET(32자 이상)가 설정되지 않았습니다.");
-  return s;
+  if (s && s.length >= 32) return s;
+  const pw = process.env.ADMIN_PASSWORD;
+  if (!pw) throw new Error("ADMIN_PASSWORD가 설정되지 않았습니다.");
+  return crypto.createHash("sha256").update(`medireset-session:${pw}:${process.env.SUPABASE_SERVICE_ROLE_KEY || ""}`).digest("hex");
 }
 
 export function adminConfigured() {
-  return Boolean(process.env.ADMIN_PASSWORD && process.env.ADMIN_SESSION_SECRET && process.env.ADMIN_SESSION_SECRET.length >= 32);
+  return Boolean(process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length >= 8);
 }
 
 function sign(payload: string) {
