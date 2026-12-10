@@ -3,10 +3,10 @@ import { siteConfig } from "@/site.config";
 
 export const absUrl = (p = "/") => new URL(p, siteConfig.url).toString();
 
-export function buildMetadata(opts: { title: string; description: string; path: string; canonical?: string; type?: "website" | "article"; noindex?: boolean; publishedTime?: string; modifiedTime?: string }): Metadata {
+export function buildMetadata(opts: { title: string; absoluteTitle?: boolean; description: string; path: string; canonical?: string; type?: "website" | "article"; noindex?: boolean; publishedTime?: string; modifiedTime?: string }): Metadata {
   const url = absUrl(opts.canonical || opts.path);
   return {
-    title: opts.title,
+    title: opts.absoluteTitle ? { absolute: opts.title } : opts.title,
     description: opts.description,
     alternates: { canonical: url },
     openGraph: {
