@@ -43,7 +43,7 @@ export default function Footer({ site }: { site: Site }) {
               <a key={k} href={v!} target="_blank" rel="noopener noreferrer" className="hover:text-white">{k}</a>
             ))}
           </div>
-          <p className="mt-6 text-white/40">메디리셋(MEDIRESET)은 {c.legalName}이 운영하는 병·의원 마케팅 서비스 브랜드이며 의료기관이 아닙니다.</p>
+          <p className="mt-6 text-white/40">메디리셋(MEDIRESET)은 {c.legalName}가 운영하는 병·의원 마케팅 서비스 브랜드이며 의료기관이 아닙니다.</p>
           <p className="mt-1 font-en text-white/40">© {new Date().getFullYear()} {site.brand.nameEn}. All rights reserved.</p>
         </div>
       </div>

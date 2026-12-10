@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const s = services.find((x) => x.slug === slug);
   if (!s) return {};
   return buildMetadata({
-    title: `${s.title} — 병원 ${s.title.replace("병원 ", "")} 서비스`,
-    description: `${s.lead} ${s.items.join(", ")}. 메디리셋의 병원 전문 ${s.title} 서비스를 소개합니다.`,
+    title: `병원 ${s.title.replace("병원 ", "")} 서비스`,
+    description: s.metaDescription,
     path: `/services/${s.slug}`,
     // AI 검색 마케팅은 /ai-marketing 을 대표 URL로 사용 (중복 방지)
     canonical: s.slug === "ai-marketing" ? "/ai-marketing" : undefined,

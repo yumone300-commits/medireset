@@ -8,7 +8,7 @@ import { breadcrumbLd, buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "병원 마케팅 인사이트",
-  description: "병원 마케팅 대행사 선택, 병원 블로그, AI 검색, 네이버 플레이스, 광고 효율, 병원 브랜딩, 의료광고까지. 메디리셋이 전하는 병원 마케팅 인사이트.",
+  description: "병원 마케팅 대행사 선택, 병원 블로그, AI 검색, 네이버 플레이스, 광고 효율, 브랜딩, 의료광고까지. 메디리셋의 병원 마케팅 인사이트.",
   path: "/insight",
 });
 

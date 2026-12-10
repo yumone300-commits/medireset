@@ -5,7 +5,7 @@ import { breadcrumbLd, buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "병원 마케팅 자가진단 — 우리 병원 마케팅 경쟁력 점수",
-  description: "10개 문항으로 우리 병원의 마케팅 경쟁력을 확인해 보세요. 개인정보 입력 없이 바로 결과를 확인할 수 있는 병원 마케팅 자가진단 체크리스트입니다.",
+  description: "10개 문항으로 우리 병원의 마케팅 경쟁력을 확인해 보세요. 개인정보 입력 없이 바로 결과를 보는 병원 마케팅 자가진단 체크리스트.",
   path: "/diagnosis",
 });
 

@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const s = specialties.find((x) => x.slug === slug);
   if (!s) return {};
   return buildMetadata({
-    title: `${s.name} 마케팅 — ${s.name} 맞춤 병원 마케팅 전략`,
-    description: `${s.intent} 메디리셋의 ${s.name} 마케팅 전략과 의료광고 점검 포인트를 소개합니다.`,
+    title: `${s.name} 마케팅 전략`,
+    description: s.metaDescription,
     path: `/specialty/${s.slug}`,
   });
 }

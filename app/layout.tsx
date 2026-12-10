@@ -7,7 +7,7 @@ import { siteConfig } from "@/site.config";
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: { default: "메디리셋 MEDIRESET | 병원 마케팅 전문 회사", template: "%s | 메디리셋 MEDIRESET" },
-  description: "병원 마케팅의 기준을 리셋하다. 메디리셋은 AI·데이터·브랜드 전략을 기반으로 병·의원의 마케팅 구조를 다시 설계하는 병원 전문 마케팅 파트너입니다.",
+  description: "병원 마케팅의 기준을 리셋하다. AI·데이터·브랜드 전략으로 병·의원의 마케팅 구조를 다시 설계하는 병원 전문 마케팅 파트너 메디리셋.",
   applicationName: "MEDIRESET",
   authors: [{ name: siteConfig.company.ceo }],
   publisher: siteConfig.company.legalName,

@@ -13,7 +13,7 @@ const aiFaqs = [
 
 export const metadata = buildMetadata({
   title: "병원 AI 검색 마케팅 — GEO·AEO·SEO·엔티티 최적화",
-  description: "네이버에서 검색하고, 구글에서 비교하고, AI에게 질문하는 시대. 병원 엔티티 정보 정비, 질문형 콘텐츠, 구조화 데이터로 AI 검색 환경에 대응하는 메디리셋의 병원 GEO 마케팅.",
+  description: "네이버 검색, 구글 비교, AI 질문의 시대. 엔티티 정비와 구조화 데이터로 AI 검색 환경에 대응하는 메디리셋의 병원 GEO 마케팅.",
   path: "/ai-marketing",
 });
 

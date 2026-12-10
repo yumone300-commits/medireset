@@ -4,7 +4,7 @@ import { breadcrumbLd, buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "진료과별 병원 마케팅 — 피부과·성형외과·치과·정형외과·안과·내과·한의원",
-  description: "진료과목에 따라 환자의 검색 의도와 선택 기준이 다릅니다. 피부과, 성형외과, 치과, 정형외과, 안과, 내과, 한의원, 검진센터별 맞춤 마케팅 전략을 소개합니다.",
+  description: "진료과목마다 환자의 검색 의도가 다릅니다. 피부과, 성형외과, 치과, 정형외과, 안과, 내과, 한의원, 검진센터별 마케팅 전략을 소개합니다.",
   path: "/specialty",
 });
 

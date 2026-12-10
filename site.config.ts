@@ -31,7 +31,7 @@ export const siteConfig = {
     phone: "02-6949-6859" as string | null, // 전화 상담 버튼 활성화
     email: "yumone300@gmail.com" as string | null,
     kakaoUrl: null as string | null, // 카카오톡 채널 URL — 등록 후 카카오 상담 활성화
-    privacyOfficer: null as string | null, // 개인정보 보호책임자
+    privacyOfficer: "홍지원" as string | null, // 개인정보 보호책임자
   },
 
   social: {
@@ -44,7 +44,7 @@ export const siteConfig = {
     name: "염혜단",
     title: "CEO & Marketing Strategist",
     /** 실제 대표 사진 URL. 등록 전에는 사진 대신 타이포그래피 플레이스홀더가 표시됩니다. */
-    photoUrl: null as string | null,
+    photoUrl: "/images/ceo-yeom-hyedan.webp" as string | null,
   },
 
   /** 개인정보 보유기간(일). 경과한 상담 데이터는 관리자 화면에서 일괄 파기할 수 있습니다. */

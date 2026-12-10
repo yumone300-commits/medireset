@@ -6,7 +6,7 @@ import { breadcrumbLd, buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "메디리셋 소개 — 병원 마케팅의 기준을 리셋하다",
-  description: "메디리셋(MEDIRESET)은 (주)염원컴퍼니가 운영하는 병·의원 전문 마케팅 및 브랜드 전략 컨설팅 서비스입니다. 브랜드 철학, 핵심 가치, 대표 소개를 확인하세요.",
+  description: "메디리셋(MEDIRESET)은 (주)염원컴퍼니가 운영하는 병·의원 전문 마케팅·브랜드 전략 컨설팅 서비스입니다. 철학과 대표를 소개합니다.",
   path: "/about",
 });
 
