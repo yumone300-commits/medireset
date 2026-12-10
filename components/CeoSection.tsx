@@ -7,7 +7,8 @@ export default function CeoSection({ site, headingLevel = "h2" }: { site: Site; 
   return (
     <section className="py-24 md:py-36" aria-labelledby="ceo-title">
       <div className="container-x grid gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
-        <div className="mask relative aspect-[4/5] w-full overflow-hidden bg-charcoal">
+        <div className="mask relative aspect-[4/5] w-full overflow-hidden">
+          <div className="mask-inner absolute inset-0 overflow-hidden bg-charcoal">
           {site.ceo.photoUrl ? (
             <img src={site.ceo.photoUrl} alt={`${site.ceo.name} 메디리셋 대표`} className="h-full w-full object-cover" loading="lazy" />
           ) : (
@@ -20,6 +21,7 @@ export default function CeoSection({ site, headingLevel = "h2" }: { site: Site; 
             </div>
           )}
           <span aria-hidden className="absolute bottom-0 left-0 h-2 w-1/3 bg-red" />
+          </div>
         </div>
         <div className="self-center">
           <div className="reveal">
