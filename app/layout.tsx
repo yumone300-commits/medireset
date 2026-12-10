@@ -4,6 +4,9 @@ import "@fontsource-variable/inter";
 import "./globals.css";
 import { siteConfig } from "@/site.config";
 
+/** Google Search Console 소유확인 코드 (https://www.medireset.co.kr 속성). 환경변수가 있으면 그 값이 우선합니다. */
+const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION || "lzWaunLcFr0RuLgVJJXX0uofTL4mitZnlMhRVbrEpio";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: { default: "메디리셋 MEDIRESET | 병원 마케팅 전문 회사", template: "%s | 메디리셋 MEDIRESET" },
@@ -14,7 +17,7 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
   icons: { icon: "/favicon.svg" },
   verification: {
-    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    ...(googleSiteVerification ? { google: googleSiteVerification } : {}),
     ...(process.env.NAVER_SITE_VERIFICATION ? { other: { "naver-site-verification": process.env.NAVER_SITE_VERIFICATION } } : {}),
   },
 };
