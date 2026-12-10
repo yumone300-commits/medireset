@@ -1,0 +1,62 @@
+from playwright.sync_api import sync_playwright
+import os
+B=os.environ.get("BASE_URL","http://localhost:3000")
+with sync_playwright() as p:
+    b = p.chromium.launch(**({"executable_path": __import__("os").environ["CHROME_PATH"]} if __import__("os").environ.get("CHROME_PATH") else {}))
+    ctx = b.new_context(viewport={"width":1440,"height":900})
+    pg = ctx.new_page()
+    errs=[]; pg.on("pageerror", lambda e: errs.append(str(e)))
+    # 1) self-check calc
+    pg.goto(B+"/diagnosis"); 
+    vals=[7,5,3,8,2,10,0,4,6,9]
+    for i,v in enumerate(vals):
+        pg.locator(f'[aria-labelledby="q{i}"] button').nth(v).click()
+    pg.get_by_role("button", name="결과 확인하기").click()
+    txt = pg.locator('[role=status]').inner_text()
+    print("selfcheck sum expected", sum(vals), "| shown:", txt.split("\n")[1:3])
+    pg.screenshot(path="/tmp/selfcheck-result.png", full_page=False)
+    # 2) contact form via UI with UTM landing
+    pg.goto(B+"/?utm_source=google&utm_medium=cpc&utm_campaign=brand")
+    pg.wait_for_timeout(500)
+    pg.goto(B+"/contact?topic=selfcheck&score=54")
+    pg.get_by_role("button", name="병원 마케팅 진단 신청").click()
+    print("client validation:", pg.locator("#e-hospital").inner_text())
+    pg.fill("#f-hospital","UI테스트치과의원"); pg.fill("#f-manager","이원장"); pg.fill("#f-phone","010-2222-3333")
+    pg.select_option("#f-specialty","치과")
+    pg.get_by_role("button", name="AI 검색 마케팅").click()
+    pg.check("#f-consent")
+    pg.wait_for_timeout(2600)
+    pg.get_by_role("button", name="병원 마케팅 진단 신청").click()
+    pg.wait_for_selector("text=진단 신청이 접수되었습니다.")
+    print("contact UI submit: success shown")
+    dl = pg.evaluate("window.dataLayer.filter(e=>e.event).map(e=>JSON.stringify(e))")
+    print("dataLayer:", dl)
+    # 3) admin
+    pg.goto(B+"/admin/login"); pg.fill("#pw","wrong"); pg.get_by_role("button", name="로그인").click(); pg.wait_for_timeout(800)
+    print("wrong pw:", pg.locator("p[role=alert]").inner_text())
+    pg.fill("#pw",os.environ["ADMIN_PASSWORD"]); pg.get_by_role("button", name="로그인").click(); pg.wait_for_url(B+"/admin")
+    print("admin title:", pg.locator("h1").inner_text(), "|", pg.locator("text=총").first.inner_text())
+    pg.locator("summary", has_text="UI테스트치과의원").click()
+    row = pg.locator("tr", has_text="UI테스트치과의원")
+    row.locator("select[name=status]").select_option("상담 예정")
+    row.locator("input[name=next_contact]").fill("2026-12-11")
+    row.locator("textarea[name=memo]").fill("12/11 오전 통화 예정")
+    row.get_by_role("button", name="저장").click(); pg.wait_for_timeout(1200)
+    pg.reload()
+    print("status after update:", pg.locator("tr", has_text="UI테스트치과의원").locator("td").nth(9).inner_text(), "| utm col:", pg.locator("tr", has_text="UI테스트치과의원").locator("td").nth(8).inner_text())
+    pg.screenshot(path="/tmp/admin-leads.png", full_page=False)
+    with pg.expect_download() as d:
+        pg.get_by_text("CSV 내보내기").click()
+    path = d.value.path(); data=open(path,encoding="utf-8-sig").read()
+    print("csv lines:", len(data.strip().splitlines()), "| injection guarded:", "'=cmd" in data)
+    # 4) posts
+    pg.goto(B+"/admin/posts"); pg.get_by_role("button", name="초기 원고 8편 불러오기(비공개)").click(); pg.wait_for_timeout(1500)
+    print("posts:", pg.locator("li", has_text="비공개").count())
+    r = pg.request.get(B+"/insight/ai-search-hospital-marketing"); print("draft public status:", r.status)
+    pg.locator("li", has_text="AI 검색 시대의 병원 마케팅 전략").get_by_role("button", name="검토 완료 · 공개").click(); pg.wait_for_timeout(1500)
+    r = pg.request.get(B+"/insight/ai-search-hospital-marketing"); print("published status:", r.status, "| has Article LD:", '"@type":"Article"' in r.text())
+    pg.goto(B+"/admin/settings"); pg.fill("input[name=phone]","02-000-0000"); pg.get_by_role("button", name="저장").click(); pg.wait_for_url("**saved=1")
+    pg.screenshot(path="/tmp/admin-settings.png", full_page=False)
+    pg.goto(B+"/admin/portfolio"); pg.screenshot(path="/tmp/admin-portfolio.png")
+    print("page errors:", errs)
+    b.close()

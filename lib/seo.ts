@@ -1,0 +1,95 @@
+import type { Metadata } from "next";
+import { siteConfig } from "@/site.config";
+
+export const absUrl = (p = "/") => new URL(p, siteConfig.url).toString();
+
+export function buildMetadata(opts: { title: string; description: string; path: string; canonical?: string; type?: "website" | "article"; noindex?: boolean; publishedTime?: string; modifiedTime?: string }): Metadata {
+  const url = absUrl(opts.canonical || opts.path);
+  return {
+    title: opts.title,
+    description: opts.description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: opts.title,
+      description: opts.description,
+      url,
+      siteName: `${siteConfig.brand.nameEn} ${siteConfig.brand.nameKo}`,
+      locale: "ko_KR",
+      type: opts.type || "website",
+      ...(opts.publishedTime ? { publishedTime: opts.publishedTime, modifiedTime: opts.modifiedTime } : {}),
+    },
+    twitter: { card: "summary_large_image", title: opts.title, description: opts.description },
+    ...(opts.noindex ? { robots: { index: false, follow: false } } : {}),
+  };
+}
+
+const ORG_ID = absUrl("/#organization");
+const WEB_ID = absUrl("/#website");
+
+export function organizationLd(site: { company: { phone: string | null; email: string | null; address: string | null }; social: Record<string, string | null> }) {
+  const sameAs = Object.values(site.social).filter(Boolean);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": ORG_ID,
+    name: siteConfig.brand.nameEn,
+    alternateName: siteConfig.brand.nameKo,
+    url: siteConfig.url,
+    logo: absUrl("/logo.svg"),
+    slogan: siteConfig.brand.slogan,
+    description: "메디리셋(MEDIRESET)은 (주)염원컴퍼니가 운영하는 병·의원 전문 마케팅 및 브랜드 전략 컨설팅 서비스입니다.",
+    knowsAbout: ["병원 마케팅", "병원 브랜딩", "네이버 마케팅", "구글 마케팅", "SEO", "GEO", "AEO", "의료광고"],
+    parentOrganization: { "@type": "Organization", name: siteConfig.company.legalName },
+    founder: { "@type": "Person", name: siteConfig.company.ceo, jobTitle: "CEO" },
+    ...(site.company.phone || site.company.email
+      ? { contactPoint: { "@type": "ContactPoint", contactType: "sales", areaServed: "KR", availableLanguage: "ko", ...(site.company.phone ? { telephone: site.company.phone } : {}), ...(site.company.email ? { email: site.company.email } : {}) } }
+      : {}),
+    ...(site.company.address ? { address: { "@type": "PostalAddress", streetAddress: site.company.address, addressCountry: "KR" } } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
+  };
+}
+
+export function websiteLd() {
+  return { "@context": "https://schema.org", "@type": "WebSite", "@id": WEB_ID, url: siteConfig.url, name: `${siteConfig.brand.nameEn} ${siteConfig.brand.nameKo}`, inLanguage: "ko-KR", publisher: { "@id": ORG_ID } };
+}
+
+export function breadcrumbLd(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [{ name: "홈", path: "/" }, ...items].map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: absUrl(it.path) })),
+  };
+}
+
+export function serviceLd(opts: { name: string; description: string; path: string; serviceType: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: opts.name,
+    description: opts.description,
+    serviceType: opts.serviceType,
+    url: absUrl(opts.path),
+    provider: { "@id": ORG_ID },
+    areaServed: { "@type": "Country", name: "대한민국" },
+    audience: { "@type": "BusinessAudience", audienceType: "병·의원" },
+  };
+}
+
+export function faqLd(items: { q: string; a: string }[]) {
+  return { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) };
+}
+
+export function articleLd(p: { title: string; description: string; slug: string; author: string; published_at: string | null; updated_at: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: p.title,
+    description: p.description,
+    mainEntityOfPage: absUrl(`/insight/${p.slug}`),
+    author: { "@type": "Person", name: p.author },
+    publisher: { "@id": ORG_ID },
+    datePublished: p.published_at || p.updated_at,
+    dateModified: p.updated_at,
+    inLanguage: "ko-KR",
+  };
+}
