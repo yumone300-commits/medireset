@@ -56,6 +56,9 @@
 .prose-mr ol { list-style: decimal; }
 .prose-mr li { font-size: 17px; line-height: 1.8; margin-bottom: 6px; }
 .prose-mr strong { color: #252525; font-weight: 700; }
+.prose-mr figure { margin: 36px 0 40px; }
+.prose-mr figure img { display: block; width: 100%; height: auto; border: 1px solid #E6E6E6; }
+.prose-mr figcaption { margin-top: 10px; font-size: 14px; line-height: 1.6; color: #777; text-align: center; }
 .prose-mr blockquote { border-left: 3px solid var(--color-red); padding: 4px 0 4px 18px; margin: 24px 0; color: #555; }
 
 /* range input */

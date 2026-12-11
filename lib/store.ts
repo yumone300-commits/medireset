@@ -45,6 +45,8 @@ export type Post = {
   published_at: string | null;
   updated_at: string;
   naver_url: string | null;
+  /** 대표 이미지 경로 (1200x630). 목록 썸네일·상단 이미지·공유 이미지로 사용 */
+  cover?: string | null;
 };
 
 export type PortfolioItem = {
@@ -219,7 +221,12 @@ export async function getPost(slug: string): Promise<Post | null> {
 }
 
 export async function upsertPost(post: Post) {
-  if (storeBackend === "supabase") return sb("posts?on_conflict=slug", { method: "POST", body: JSON.stringify(post), prefer: "resolution=merge-duplicates" });
+  if (storeBackend === "supabase") {
+    // cover 는 코드 관리 글 전용 필드라 DB 컬럼이 없을 수 있으므로 제외하고 저장합니다.
+    const { cover: _cover, ...row } = post;
+    void _cover;
+    return sb("posts?on_conflict=slug", { method: "POST", body: JSON.stringify(row), prefer: "resolution=merge-duplicates" });
+  }
   return mutateLocal((db) => {
     const i = db.posts.findIndex((p) => p.slug === post.slug);
     if (i >= 0) db.posts[i] = post;

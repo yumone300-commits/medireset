@@ -17,6 +17,7 @@ export function renderMarkdown(src: string) {
     if (!line) { flushPara(); closeList(); continue; }
     let m;
     if ((m = line.match(/^(#{2,3})\s+(.*)$/))) { flushPara(); closeList(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); continue; }
+    if ((m = line.match(/^!\[([^\]]*)\]\((\/[^\s)]+|https:\/\/[^\s)]+)\)$/))) { flushPara(); closeList(); out.push(`<figure><img src="${esc(m[2])}" alt="${esc(m[1])}" loading="lazy" decoding="async" />${m[1] ? `<figcaption>${esc(m[1])}</figcaption>` : ""}</figure>`); continue; }
     if ((m = line.match(/^>\s?(.*)$/))) { flushPara(); closeList(); out.push(`<blockquote><p>${inline(m[1])}</p></blockquote>`); continue; }
     if ((m = line.match(/^[-*]\s+(.*)$/))) { flushPara(); if (list !== "ul") { closeList(); out.push("<ul>"); list = "ul"; } out.push(`<li>${inline(m[1])}</li>`); continue; }
     if ((m = line.match(/^\d+\.\s+(.*)$/))) { flushPara(); if (list !== "ol") { closeList(); out.push("<ol>"); list = "ol"; } out.push(`<li>${inline(m[1])}</li>`); continue; }

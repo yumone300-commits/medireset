@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const p = await getPost(slug);
   if (!p || !p.published) return { title: "인사이트", robots: { index: false } };
-  return buildMetadata({ title: p.title, description: p.description, path: `/insight/${p.slug}`, type: "article", publishedTime: p.published_at || undefined, modifiedTime: p.updated_at });
+  return buildMetadata({ title: p.title, description: p.description, path: `/insight/${p.slug}`, type: "article", publishedTime: p.published_at || undefined, modifiedTime: p.updated_at, image: p.cover || undefined });
 }
 
 export default async function InsightDetail({ params }: { params: Promise<{ slug: string }> }) {
@@ -46,6 +46,10 @@ export default async function InsightDetail({ params }: { params: Promise<{ slug
           </div>
         </header>
         <div className="container-x max-w-[880px]! py-16 md:py-20">
+          {p.cover && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={p.cover} alt={p.title} width={1200} height={630} className="mb-12 block h-auto w-full border border-line" />
+          )}
           <div className="prose-mr" dangerouslySetInnerHTML={{ __html: renderMarkdown(p.body) }} />
           {p.naver_url && <p className="mt-12 border-t border-line pt-6 text-[15px]">이 글은 <a href={p.naver_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-red underline underline-offset-4">메디리셋 네이버 블로그</a>에서도 볼 수 있습니다.</p>}
           <div className="mt-12 border border-line p-6 text-[14px] text-mute">작성: {p.author} (메디리셋 · (주)염원컴퍼니 대표). 본 콘텐츠는 병원 마케팅에 관한 일반 정보이며, 의료·법률 자문이 아닙니다.</div>

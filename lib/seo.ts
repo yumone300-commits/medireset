@@ -5,7 +5,7 @@ export const OG_IMAGE = { url: "/og-image.png", width: 1200, height: 630, alt: "
 
 export const absUrl = (p = "/") => new URL(p, siteConfig.url).toString();
 
-export function buildMetadata(opts: { title: string; absoluteTitle?: boolean; description: string; path: string; canonical?: string; type?: "website" | "article"; noindex?: boolean; publishedTime?: string; modifiedTime?: string }): Metadata {
+export function buildMetadata(opts: { title: string; absoluteTitle?: boolean; description: string; path: string; canonical?: string; type?: "website" | "article"; noindex?: boolean; image?: string; publishedTime?: string; modifiedTime?: string }): Metadata {
   const url = absUrl(opts.canonical || opts.path);
   return {
     title: opts.absoluteTitle ? { absolute: opts.title } : opts.title,
@@ -18,10 +18,10 @@ export function buildMetadata(opts: { title: string; absoluteTitle?: boolean; de
       siteName: `${siteConfig.brand.nameEn} ${siteConfig.brand.nameKo}`,
       locale: "ko_KR",
       type: opts.type || "website",
-      images: [OG_IMAGE],
+      images: [opts.image ? { url: opts.image, width: 1200, height: 630, alt: opts.title } : OG_IMAGE],
       ...(opts.publishedTime ? { publishedTime: opts.publishedTime, modifiedTime: opts.modifiedTime } : {}),
     },
-    twitter: { card: "summary_large_image", title: opts.title, description: opts.description, images: [OG_IMAGE.url] },
+    twitter: { card: "summary_large_image", title: opts.title, description: opts.description, images: [opts.image || OG_IMAGE.url] },
     ...(opts.noindex ? { robots: { index: false, follow: false } } : {}),
   };
 }
@@ -84,13 +84,14 @@ export function faqLd(items: { q: string; a: string }[]) {
   return { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) };
 }
 
-export function articleLd(p: { title: string; description: string; slug: string; author: string; published_at: string | null; updated_at: string }) {
+export function articleLd(p: { title: string; description: string; slug: string; author: string; published_at: string | null; updated_at: string; cover?: string | null }) {
   return {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: p.title,
     description: p.description,
     mainEntityOfPage: absUrl(`/insight/${p.slug}`),
+    image: absUrl(p.cover || "/og-image.png"),
     author: { "@type": "Person", name: p.author },
     publisher: { "@id": ORG_ID },
     datePublished: p.published_at || p.updated_at,
