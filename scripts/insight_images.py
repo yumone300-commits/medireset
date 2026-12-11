@@ -1,21 +1,43 @@
-"""메디리셋 인사이트 이미지 생성기 (대표 이미지 + 정보형 도식). usage: python3 -I insight_images.py <public_dir>"""
+"""메디리셋 인사이트 이미지 생성기 (대표 이미지 + 정보형 도식).
+usage: python3 -I insight_images.py <public_dir> [slug ...]
+  slug 를 주면 그 글의 이미지만 다시 만듭니다(이미 있는 다른 글 이미지는 건드리지 않음).
+  한글 폰트는 아래 후보 경로에서 찾고, 없으면 INSIGHT_FONT_DIR 환경변수 경로를 씁니다.
+"""
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 
 OUT = os.path.join(sys.argv[1], "images", "insight")
-FD = "/usr/share/fonts/opentype/noto/"
+ONLY = set(sys.argv[2:])
+FONT_DIRS = [d for d in [os.environ.get("INSIGHT_FONT_DIR", ""), "/usr/share/fonts/opentype/noto/", "/usr/share/fonts/truetype/noto/", "/usr/share/fonts/pickle-hwp/"] if d]
 CH = (37, 37, 37); RED = (229, 28, 50); MUTE = (110, 110, 110); LINE = (226, 226, 226)
 PAPER = (242, 242, 242); WHITE = (255, 255, 255); PINK = (253, 236, 238)
 _cache = {}
+WEIGHT = {"black": "Black", "bold": "Bold", "reg": "Regular", "med": "Medium"}
+
+def _font_file(w):
+    """가중치별 한글 폰트 파일을 후보 경로에서 찾습니다. (CJK ttc → NotoSansKR otf → 일반 otf)"""
+    name = WEIGHT[w]
+    cands = [f"NotoSansCJK-{name}.ttc", f"NotoSansCJKkr-{name}.otf", f"NotoSansKR-{name}.otf", f"NotoSerifCJKkr-{name}.otf"]
+    for d in FONT_DIRS:
+        for c in cands:
+            p = os.path.join(d, c)
+            if os.path.exists(p): return p
+    for d in FONT_DIRS:
+        for c in ["NotoSansCJK-Bold.ttc", "NotoSansKR-Bold.otf", "NotoSansCJKkr-Regular.otf", "NotoSansKR-Regular.otf"]:
+            p = os.path.join(d, c)
+            if os.path.exists(p): return p
+    raise SystemExit("한글 폰트를 찾지 못했습니다. INSIGHT_FONT_DIR 로 폰트 폴더를 지정하세요.")
 
 def F(w, s):
     k = (w, s)
     if k not in _cache:
-        path = FD + {"black": "NotoSansCJK-Black.ttc", "bold": "NotoSansCJK-Bold.ttc", "reg": "NotoSansCJK-Regular.ttc", "med": "NotoSansCJK-Medium.ttc"}[w]
-        if not os.path.exists(path): path = FD + "NotoSansCJK-Bold.ttc"
-        for i in range(10):
-            f = ImageFont.truetype(path, s, index=i)
-            if "KR" in f.getname()[0]: _cache[k] = f; break
+        path = _font_file(w)
+        if path.endswith(".ttc"):
+            for i in range(10):
+                f = ImageFont.truetype(path, s, index=i)
+                if "KR" in f.getname()[0]: _cache[k] = f; break
+        else:
+            _cache[k] = ImageFont.truetype(path, s)
     return _cache[k]
 
 def wrap(d, text, font, width):
@@ -57,6 +79,7 @@ def footer(d, W, H):
     d.text((W - 64, H - 58), "www.medireset.co.kr", font=F("reg", 24), fill=MUTE, anchor="ra")
 
 def save(im, slug, name):
+    if ONLY and slug not in ONLY: return
     os.makedirs(os.path.join(OUT, slug), exist_ok=True)
     p = os.path.join(OUT, slug, name + ".png"); im.save(p, optimize=True); print(p, im.size)
 
@@ -107,6 +130,25 @@ def compare(slug, name, title, lt, litems, rt, ritems, lgood=False):
             mark = "✓" if good else "·"
             if good: d.text((x + 32, yy - 2), "✓", font=F("black", 30), fill=RED)
             else: d.ellipse([x + 38, yy + 16, x + 50, yy + 28], fill=MUTE)
+            yy = text_block(d, (x + 72, yy), it, F("med", 30), iw, CH, 1.4) + 22
+    footer(d, W, H); save(im, slug, name)
+
+def split(slug, name, title, lt, litems, rt, ritems):
+    """우열 없이 두 갈래로 나눠 보여주는 2단 도식."""
+    W = 1080; tmp = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    cw = (W - 128 - 24) // 2; iw = cw - 72
+    def col_h(items): return 96 + sum(h_text(tmp, it, F("med", 30), iw, 1.4) + 22 for it in items) + 20
+    th = h_text(tmp, title, F("black", 50), W - 128, 1.35)
+    ch = max(col_h(litems), col_h(ritems))
+    H = 108 + th + 40 + ch + 130
+    im, d = canvas(W, H); y = header(d, W, title) + 16
+    for x, head, items in [(64, lt, litems), (64 + cw + 24, rt, ritems)]:
+        d.rounded_rectangle([x, y, x + cw, y + ch], radius=18, fill=PAPER)
+        d.text((x + 32, y + 28), head, font=F("black", 36), fill=RED)
+        d.rectangle([x + 32, y + 84, x + 112, y + 88], fill=RED)
+        yy = y + 108
+        for it in items:
+            d.ellipse([x + 38, yy + 16, x + 50, yy + 28], fill=MUTE)
             yy = text_block(d, (x + 72, yy), it, F("med", 30), iw, CH, 1.4) + 22
     footer(d, W, H); save(im, slug, name)
 
@@ -210,6 +252,53 @@ def m_question(d):
     d.text((960, 300), "?", font=F("black", 260), fill=RED, anchor="mm")
     d.text((960, 500), "7 QUESTIONS", font=F("black", 34), fill=CH, anchor="mm")
 
+def m_skin(d):
+    for y, t, s in [(150, "질환 진료", "여드름·탈모·두드러기"), (272, "미용 시술", "레이저·리프팅·보톡스")]:
+        d.rounded_rectangle([810, y, 1150, y + 104], radius=20, fill=WHITE, outline=LINE, width=3)
+        d.text((840, y + 22), t, font=F("bold", 28), fill=CH)
+        d.text((840, y + 64), s, font=F("med", 22), fill=MUTE)
+    d.text((980, 440), "질문이 다르면", font=F("bold", 26), fill=MUTE, anchor="mm")
+    d.text((980, 500), "페이지도 다르게", font=F("black", 36), fill=RED, anchor="mm")
+
+def m_code(d):
+    d.rounded_rectangle([810, 140, 1150, 480], radius=18, fill=WHITE, outline=LINE, width=3)
+    d.rectangle([814, 146, 1146, 190], fill=(233, 233, 233))
+    for i in range(3):
+        d.ellipse([834 + i * 28, 160, 848 + i * 28, 174], fill=(190, 190, 190))
+    d.text((844, 206), "{", font=F("black", 96), fill=RED)
+    d.text((1056, 206), "}", font=F("black", 96), fill=RED)
+    for i, w in enumerate([150, 120, 165, 100]):
+        d.rounded_rectangle([910, 236 + i * 52, 910 + w, 256 + i * 52], radius=8, fill=(225, 225, 225))
+    d.text((980, 520), "JSON-LD", font=F("black", 38), fill=CH, anchor="mm")
+
+def m_law(d):
+    d.rounded_rectangle([830, 130, 1130, 470], radius=14, fill=WHITE, outline=LINE, width=3)
+    for i, w in enumerate([220, 180, 240, 200, 160]):
+        d.rounded_rectangle([862, 168 + i * 42, 862 + w, 186 + i * 42], radius=8, fill=(225, 225, 225))
+    d.ellipse([1000, 350, 1120, 470], fill=PINK, outline=RED, width=5)
+    d.text((1060, 410), "56", font=F("black", 46), fill=RED, anchor="mm")
+    d.text((980, 520), "의료법", font=F("black", 34), fill=CH, anchor="mm")
+
+def m_checkup(d):
+    d.rounded_rectangle([830, 140, 1150, 400], radius=16, fill=WHITE, outline=LINE, width=3)
+    d.rectangle([830, 140, 1150, 200], fill=CH)
+    d.text((990, 170), "검진 예약", font=F("bold", 26), fill=WHITE, anchor="mm")
+    for r in range(3):
+        for c in range(4):
+            x, y = 862 + c * 68, 226 + r * 56
+            fill = RED if (r, c) in [(1, 2)] else PAPER
+            d.rounded_rectangle([x, y, x + 52, y + 40], radius=8, fill=fill)
+    d.text((990, 450), "검진 항목·준비·절차", font=F("bold", 28), fill=MUTE, anchor="mm")
+    d.text((990, 510), "질문이 먼저 옵니다", font=F("black", 32), fill=RED, anchor="mm")
+
+def m_clock(d):
+    d.ellipse([870, 140, 1090, 360], outline=RED, width=8)
+    d.line([980, 250, 980, 178], fill=CH, width=8)
+    d.line([980, 250, 1038, 280], fill=CH, width=8)
+    d.ellipse([966, 236, 994, 264], fill=RED)
+    d.text((980, 420), "5 MIN", font=F("black", 52), fill=CH, anchor="mm")
+    d.text((980, 490), "10가지 셀프 점검", font=F("bold", 28), fill=MUTE, anchor="mm")
+
 # ---------------- content ----------------
 S = "chatgpt-hospital-recommendation"
 cover(S, "AI 검색", "ChatGPT가 우리 병원을 정확히 소개하게 만드는 5단계", "병원 AEO·GEO 입문 가이드", m_chat)
@@ -239,3 +328,28 @@ S = "hospital-marketing-agency-questions"
 cover(S, "대행사 선택", "병원 마케팅 대행사,\n계약 전 꼭 물어야 할\n질문 7가지", "답변만 들어도 보이는 좋은 파트너의 기준", m_question)
 compare(S, "compare", "좋은 제안 vs 주의할 제안", "좋은 제안", ["현재 문제 진단부터 시작", "월 업무량이 숫자로 명시됨", "상담·예약까지 성과로 봄", "계정·데이터가 병원 명의"], "주의할 제안", ["상품 목록부터 제시", "\"블로그 운영\"처럼 넓은 표현", "노출·순위만 보고", "순위·환자 수 보장"], lgood=True)
 checklist(S, "questions", "계약 전 7가지 질문", [("미팅에서 물어보세요", ["우리 병원의 현재 문제는 무엇인가요?", "매달 정확히 무엇을, 얼마나 하나요?", "성과는 무엇으로 판단하나요?", "의료광고 규정은 어떻게 점검하나요?", "계정과 데이터는 누구 명의인가요?", "실제 담당자는 누구인가요?", "순위나 환자 수를 보장하나요?"])], "7번에 \"보장할 수 없다\"고 답하는 곳이 믿을 만합니다.")
+
+S = "dermatology-ai-search-marketing"
+cover(S, "진료과별 전략", "피부과 마케팅,\nAI 검색에서\n우리 병원이 먼저 보이려면", "질환·미용 검색을 나누는 홈페이지 GEO 설계", m_skin)
+split(S, "compare", "질환 진료와 미용 시술은 검색 질문부터 다릅니다", "질환 진료 검색", ["두드러기·여드름·탈모 증상", "\"보험 적용이 되나요\"", "진단과 치료 계획 확인"], "미용 시술 검색", ["레이저·리프팅·보톡스 시술명", "가격·회복 기간·부작용", "의료진·장비·전후 사례"])
+steps(S, "steps", "피부과 홈페이지 GEO 세팅 5단계", [("질환·미용 페이지 분리", "검색 의도가 다른 두 흐름을 따로"), ("시술 페이지 구조화", "원리·대상·과정·주의사항 순서로"), ("FAQ를 상담 질문으로", "답은 첫 두 문장에, FAQPage로 표시"), ("병원 정보 고정", "주소·진료시간·의료진을 구조화 데이터로"), ("가격·이벤트 검토", "할인·면제 표방 표현은 게시 전 점검")])
+
+S = "dental-homepage-renewal-aeo"
+cover(S, "진료과별 전략", "치과 홈페이지 리뉴얼,\nAI가 읽는 구조로\n다시 설계하기", "AEO·GEO를 위한 구조화 데이터 설계", m_code)
+steps(S, "steps", "치과 홈페이지 구조화 4단계", [("정보 원장 정리", "병원명·주소·진료시간·의료진을 한 표로"), ("질문 단위 페이지", "임플란트·교정·충치·예방을 따로"), ("JSON-LD 적용", "Dentist·Physician·FAQ·경로 표시"), ("등록과 검증", "검색도구 등록, 리치 결과 테스트")])
+table(S, "table", "치과 홈페이지 구조화 데이터 항목", ["항목", "schema.org", "넣을 정보"], [["병원 정보", "Dentist", "상호·주소·전화·시간"], ["의료진", "Physician", "이름·전문 분야"], ["진료 항목", "MedicalProcedure", "진료명·대상·과정"], ["자주 묻는 질문", "FAQPage", "질문과 답변"], ["칼럼", "Article", "제목·작성자·작성일"]], "Dentist + Physician + FAQPage 가 기본")
+
+S = "medical-ad-law-56-content-strategy"
+cover(S, "의료광고", "의료법 제56조를 지키면서\nAI 검색에 인용되는\n콘텐츠 쓰기", "규정과 인용을 함께 잡는 문장 설계", m_law)
+compare(S, "compare", "같은 내용도 표현에 따라 달라집니다", "주의할 표현", ["전후 사진으로 결과를 강조", "다른 병원과 비교·비방", "환자 후기로 효과 증명", "100% 만족, 부작용 없음", "비급여 할인으로 환자 유인"], "안전한 표현", ["수술 과정과 회복 기간 안내", "적응증과 대상 환자 설명", "진료 원칙과 상담 절차 공개", "부작용·주의사항 고지", "비용 산정 기준 설명"])
+checklist(S, "checklist", "게시 전 의료광고 자체 점검 8가지", [("문장을 만들 때", ["효과 보장·단정 표현이 없는가", "다른 병원과 비교·비방하지 않는가", "환자 경험담·전후 사진을 쓰지 않는가", "할인·면제로 유인하지 않는가"]), ("게시 전에", ["출처 없는 수치·통계가 없는가", "부작용·주의사항을 함께 적었는가", "의료진 이름·자격 표기가 정확한가", "심의 대상 여부를 확인했는가"])], "법률 판단이 필요한 사항은 전문가 검토를 권합니다.")
+
+S = "internal-medicine-health-screening-ai-search"
+cover(S, "진료과별 전략", "내과·건강검진,\n플레이스만으로\n부족한 이유", "검진 질문이 AI 검색으로 옮겨갑니다", m_checkup)
+flow(S, "flow", "내과·검진센터의 채널 연결 구조", "\"○○동 내과·국가건강검진\"", [("네이버 플레이스", "가까운 병원 비교·예약"), ("블로그", "계절 질환·검진 준비"), ("홈페이지", "검진 항목·절차 안내"), ("AI 검색", "정리된 답이 인용")], "예약·검진 상담으로 연결")
+compare(S, "compare", "플레이스만 운영 vs 홈페이지·AI까지", "플레이스만 운영", ["가까운 병원 비교에만 노출", "검진 절차 질문에 답하지 못함", "블로그 글이 묻히면 사라짐", "AI가 인용할 원본이 없음"], "홈페이지·AI까지", ["검진 안내 페이지가 기준 문서", "절차 질문에 답하는 콘텐츠", "플레이스·블로그 정보 일치", "검색과 AI에서 함께 인용"])
+
+S = "ai-search-readiness-check-5min"
+cover(S, "AI 검색", "우리 병원 홈페이지가\nAI에 읽히는지\n5분 만에 확인하기", "주소만 있으면 되는 셀프 점검", m_clock)
+checklist(S, "checklist", "5분 자가 점검 10가지", [("검색엔진에 읽히는가", ["site:내주소 검색 시 페이지가 나오는가", "지역+진료과 검색 시 홈페이지가 나오는가", "구글·네이버 검색도구에 등록되어 있는가", "주소 뒤 /sitemap.xml 이 열리는가"]), ("정보가 글이 되어 있는가", ["첫 화면에 지역+진료과 정의 문장이 있는가", "주소·전화·진료시간이 글자로 적혀 있는가", "진료과목·의료진 페이지가 있는가", "자주 묻는 질문 페이지가 있는가", "최근 6개월 내 새 글이 있는가"]), ("AI에게 물어보기", ["AI 답변에 병원명·주소·진료시간이 정확한가"])], "7개 이상이면 기본은 갖춰진 상태입니다.")
+steps(S, "steps", "점검 결과에 따른 다음 행동", [("0~4개 확인", "검색도구 등록과 기본 정보 글자화부터"), ("5~7개 확인", "FAQ와 진료 페이지를 채우기"), ("8~10개 확인", "질문 단위 콘텐츠 확장과 월 1회 기록")])
