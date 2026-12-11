@@ -1,4 +1,5 @@
 import "server-only";
+import { publishedPosts } from "./insights-published";
 import { promises as fs } from "fs";
 import path from "path";
 import crypto from "crypto";
@@ -200,17 +201,21 @@ async function listPostsRaw(opts: { publishedOnly?: boolean }): Promise<Post[]> 
     posts = (await readLocal()).posts;
     if (opts.publishedOnly) posts = posts.filter((p) => p.published);
   }
+  // 코드로 관리하는 공개 글을 합칩니다(같은 slug 는 DB 가 우선).
+  const have = new Set(posts.map((p) => p.slug));
+  posts = [...posts, ...publishedPosts.filter((p) => !have.has(p.slug))];
   return posts.sort((a, b) => (b.published_at || b.updated_at).localeCompare(a.published_at || a.updated_at));
 }
 
 export async function getPost(slug: string): Promise<Post | null> {
+  const fallback = publishedPosts.find((p) => p.slug === slug) || null;
   if (storeBackend === "supabase") {
     try {
       const rows = await sb<Post[]>(`posts?slug=eq.${encodeURIComponent(slug)}&select=*`, { revalidate: 60, tags: ["posts"] });
-      return rows[0] || null;
-    } catch (e) { console.error("[posts] get failed", e); return null; }
+      return rows[0] || fallback;
+    } catch (e) { console.error("[posts] get failed", e); return fallback; }
   }
-  return (await readLocal()).posts.find((p) => p.slug === slug) || null;
+  return (await readLocal()).posts.find((p) => p.slug === slug) || fallback;
 }
 
 export async function upsertPost(post: Post) {
