@@ -16,7 +16,7 @@ import { insightTopics } from "@/lib/insights-seed";
 
 export const metadata = buildMetadata({
   title: "메디리셋 MEDIRESET | 병원 마케팅 전문 회사 · 병원 AI 마케팅",
-  description: "병원 마케팅의 기준을 리셋하다. AI·데이터·브랜드 전략으로 진단·브랜딩·네이버·구글·AI 검색 마케팅을 연결하는 병원 전문 마케팅 파트너.",
+  description: "메디리셋(MEDIRESET)은 병·의원 전문 마케팅 회사입니다. 병원 마케팅 진단부터 브랜딩, 네이버·구글 검색, ChatGPT 등 AI 검색(AEO·GEO) 최적화까지 내원으로 이어지는 구조를 설계합니다.",
   path: "/",
   absoluteTitle: true,
 });

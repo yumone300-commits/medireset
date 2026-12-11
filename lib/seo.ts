@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/site.config";
 
+export const OG_IMAGE = { url: "/og-image.png", width: 1200, height: 630, alt: "메디리셋 MEDIRESET · 병원 마케팅 전문 회사" };
+
 export const absUrl = (p = "/") => new URL(p, siteConfig.url).toString();
 
 export function buildMetadata(opts: { title: string; absoluteTitle?: boolean; description: string; path: string; canonical?: string; type?: "website" | "article"; noindex?: boolean; publishedTime?: string; modifiedTime?: string }): Metadata {
@@ -8,7 +10,7 @@ export function buildMetadata(opts: { title: string; absoluteTitle?: boolean; de
   return {
     title: opts.absoluteTitle ? { absolute: opts.title } : opts.title,
     description: opts.description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: { "application/rss+xml": [{ url: "/rss.xml", title: "메디리셋 병원 마케팅 인사이트" }] } },
     openGraph: {
       title: opts.title,
       description: opts.description,
@@ -16,9 +18,10 @@ export function buildMetadata(opts: { title: string; absoluteTitle?: boolean; de
       siteName: `${siteConfig.brand.nameEn} ${siteConfig.brand.nameKo}`,
       locale: "ko_KR",
       type: opts.type || "website",
+      images: [OG_IMAGE],
       ...(opts.publishedTime ? { publishedTime: opts.publishedTime, modifiedTime: opts.modifiedTime } : {}),
     },
-    twitter: { card: "summary_large_image", title: opts.title, description: opts.description },
+    twitter: { card: "summary_large_image", title: opts.title, description: opts.description, images: [OG_IMAGE.url] },
     ...(opts.noindex ? { robots: { index: false, follow: false } } : {}),
   };
 }
@@ -35,9 +38,11 @@ export function organizationLd(site: { company: { phone: string | null; email: s
     name: siteConfig.brand.nameEn,
     alternateName: siteConfig.brand.nameKo,
     url: siteConfig.url,
-    logo: absUrl("/logo.svg"),
+    logo: { "@type": "ImageObject", url: absUrl("/logo.png"), width: 600, height: 600 },
+    image: absUrl("/og-image.png"),
     slogan: siteConfig.brand.slogan,
     description: "메디리셋(MEDIRESET)은 (주)염원컴퍼니가 운영하는 병·의원 전문 마케팅 및 브랜드 전략 컨설팅 서비스입니다.",
+    areaServed: { "@type": "Country", name: "대한민국" },
     knowsAbout: ["병원 마케팅", "병원 브랜딩", "네이버 마케팅", "구글 마케팅", "SEO", "GEO", "AEO", "의료광고"],
     parentOrganization: { "@type": "Organization", name: siteConfig.company.legalName },
     founder: { "@type": "Person", name: siteConfig.company.ceo, jobTitle: "CEO" },
