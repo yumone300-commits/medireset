@@ -81,3 +81,8 @@ input[type="range"].mr-range::-moz-range-thumb { width: 18px; height: 18px; back
 .hv-card:nth-of-type(3) { animation-delay: .6s, var(--fd, 0s); }
 .hv-card:nth-of-type(4) { animation-delay: .75s, var(--fd, 0s); }
 .hv-line { stroke-dasharray: 320; animation: spin-in 1.6s cubic-bezier(.6,0,.2,1) 1s both; }
+
+/* 키워드 띠 */
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee { animation: marquee 40s linear infinite; }
+.marquee:hover { animation-play-state: paused; }

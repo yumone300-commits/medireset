@@ -8,6 +8,9 @@ import {
   Hospital, Leaf, Lightbulb, MapPin, MessageCircleQuestion, MonitorSmartphone, PenTool, RefreshCw, Rocket, ScanFace,
   ScanSearch, Search, ShieldCheck, Smile, Sparkles, Star, Stethoscope, Target, TrendingUp, Users, Wallet, Youtube, type LucideIcon,
 } from "lucide-react";
+import CountUp from "./CountUp";
+import { Check, X } from "lucide-react";
+import { services as allServices, specialties as allSpecialties, processSteps as allSteps } from "@/lib/content";
 
 /* ---------------- 아이콘 매핑 ---------------- */
 export const problemIcons: Record<string, LucideIcon> = { "01": Hospital, "02": Wallet, "03": RefreshCw, "04": Target, "05": Bot, "06": Crown };
@@ -307,6 +310,156 @@ export function ReportDashboard({ items }: { items: { en: string; title: string;
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+/* ================================================================== */
+/* 추가 섹션: 숫자 지표 · 비교표 · 예산 구성 예시 · 키워드 띠            */
+/* ================================================================== */
+
+/* ---------------- 숫자로 보는 메디리셋 ---------------- */
+export function StatsBand() {
+  const stats = [
+    { n: 20, unit: "년", label: "마케팅 경력", desc: "브랜드·마케팅 전략 실무" },
+    { n: allSpecialties.length, unit: "개", label: "진료과목별 전략", desc: "진료과마다 다른 검색 의도" },
+    { n: allServices.length, unit: "개", label: "연결된 마케팅 서비스", desc: "진단부터 성과관리까지" },
+    { n: allSteps.length, unit: "단계", label: "체계적인 프로세스", desc: "진단 → 실행 → 개선" },
+  ];
+  return (
+    <section className="bg-red py-20 text-white md:py-28" aria-labelledby="stats-title">
+      <div className="container-x">
+        <div className="reveal flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="eyebrow mb-4 text-white/70">MEDIRESET IN NUMBERS</p>
+            <h2 id="stats-title" className="h-section text-white!">숫자로 보는 메디리셋</h2>
+          </div>
+          <p className="max-w-[420px] text-[16px] leading-[1.75] text-white/80">과장된 실적 대신, 병원 마케팅을 설계하는 방식을 숫자로 보여 드립니다.</p>
+        </div>
+        <ul className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/20 lg:grid-cols-4">
+          {stats.map((s, i) => (
+            <li key={s.label} className="reveal bg-red p-7 md:p-10" style={{ ["--d" as string]: `${i * 80}ms` }}>
+              <p className="font-en text-[56px] font-extrabold leading-none tracking-[-0.05em] md:text-[88px]"><CountUp to={s.n} /><span className="ml-1 text-[22px] font-bold tracking-normal md:text-[30px]">{s.unit}</span></p>
+              <p className="mt-5 text-[17px] font-bold md:text-[20px]">{s.label}</p>
+              <p className="mt-1.5 text-[13px] text-white/70 md:text-[15px]">{s.desc}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- 일반 대행 vs 메디리셋 비교표 ---------------- */
+const compareRows = [
+  { k: "시작점", a: "광고 집행부터 시작", b: "병원 현황 진단부터 시작" },
+  { k: "채널 운영", a: "채널별로 따로 운영", b: "하나의 전략으로 연결" },
+  { k: "검색 대응", a: "네이버 노출 중심", b: "네이버·구글·AI 검색까지" },
+  { k: "보고서", a: "노출·클릭 수 나열", b: "비용·유입·상담 전환 분석" },
+  { k: "의료광고 기준", a: "게재 후 문제 대응", b: "기획 단계부터 사전 점검" },
+  { k: "브랜드", a: "광고 문구 중심", b: "포지셔닝·핵심 메시지 설계" },
+];
+
+export function CompareSection() {
+  return (
+    <section className="py-24 md:py-36" aria-labelledby="compare-title">
+      <div className="container-x">
+        <div className="reveal grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div>
+            <p className="eyebrow mb-5 text-red">THE DIFFERENCE</p>
+            <h2 id="compare-title" className="h-section">같은 광고비,<br />다른 접근 방식.</h2>
+          </div>
+          <p className="max-w-[420px] text-[16px] leading-[1.8] text-mute">일반적인 광고 대행 방식과 메디리셋의 방식을 한눈에 비교해 보세요.</p>
+        </div>
+        <div className="reveal mt-14 overflow-hidden rounded-2xl border border-line">
+          <div className="grid grid-cols-[0.8fr_1fr_1fr] bg-paper text-[13px] font-bold md:text-[15px]">
+            <p className="px-4 py-5 text-mute md:px-8">구분</p>
+            <p className="px-4 py-5 text-mute md:px-8">일반적인 광고 대행</p>
+            <p className="flex items-center gap-2 bg-charcoal px-4 py-5 text-white md:px-8"><span className="font-en">MEDI<span className="text-red">RESET.</span></span></p>
+          </div>
+          {compareRows.map((r) => (
+            <div key={r.k} className="grid grid-cols-[0.8fr_1fr_1fr] border-t border-line text-[14px] md:text-[17px]">
+              <p className="px-4 py-5 font-bold text-charcoal md:px-8 md:py-6">{r.k}</p>
+              <p className="flex items-start gap-2 px-4 py-5 text-mute md:px-8 md:py-6"><X className="mt-0.5 size-4 shrink-0 text-[#BDBDBD] md:size-5" aria-label="일반 방식" />{r.a}</p>
+              <p className="flex items-start gap-2 bg-red/[0.04] px-4 py-5 font-semibold text-charcoal md:px-8 md:py-6"><Check className="mt-0.5 size-4 shrink-0 text-red md:size-5" aria-label="메디리셋 방식" />{r.b}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- 같은 예산, 병원 상황별 구성 예시 ---------------- */
+const mixKeys = [
+  { k: "진단·브랜딩", c: "#252525" },
+  { k: "네이버", c: "#E51C32" },
+  { k: "구글", c: "#F2727F" },
+  { k: "AI 검색·콘텐츠", c: "#F7B3BA" },
+  { k: "홈페이지", c: "#9E9E9E" },
+  { k: "성과관리", c: "#D9D9D9" },
+];
+const mixCases = [
+  { icon: Hospital, title: "개원 준비 병원", goal: "첫 검색에서 정확히 발견되기", mix: [30, 25, 10, 10, 20, 5] },
+  { icon: Wallet, title: "신규 환자가 정체된 병원", goal: "새는 광고비 찾고 전환 높이기", mix: [10, 30, 20, 10, 10, 20] },
+  { icon: Bot, title: "AI 검색에 대응할 병원", goal: "AI가 병원을 정확히 설명하게", mix: [15, 15, 15, 35, 15, 5] },
+];
+
+export function BudgetMixSection() {
+  return (
+    <section className="bg-paper py-24 md:py-36" aria-labelledby="mix-title">
+      <div className="container-x">
+        <div className="reveal grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div>
+            <p className="eyebrow mb-5 text-red">CUSTOM STRATEGY</p>
+            <h2 id="mix-title" className="h-section">같은 예산도,<br />병원 상황에 따라 다르게.</h2>
+          </div>
+          <p className="max-w-[440px] text-[16px] leading-[1.8] text-mute">정해진 패키지에 병원을 맞추지 않습니다. 병원의 단계와 목표에 따라 채널 구성을 다시 설계합니다.</p>
+        </div>
+        <ul className="mt-14 grid gap-5 lg:grid-cols-3">
+          {mixCases.map((m, i) => (
+            <li key={m.title} className="reveal rounded-2xl border border-line bg-white p-7 md:p-8" style={{ ["--d" as string]: `${i * 90}ms` }}>
+              <div className="flex items-center gap-3">
+                <IconTile icon={m.icon} tone={i === 1 ? "red" : "dark"} size="sm" />
+                <p className="font-en text-[13px] font-bold tracking-[0.12em] text-mute">CASE {String(i + 1).padStart(2, "0")}</p>
+              </div>
+              <h3 className="mt-5 text-[22px] font-bold">{m.title}</h3>
+              <p className="mt-2 text-[15px] text-mute">목표 · {m.goal}</p>
+              <div className="mt-7 flex h-4 overflow-hidden rounded-full" aria-hidden>
+                {m.mix.map((w, k) => w > 0 && <span key={k} style={{ width: `${w}%`, background: mixKeys[k].c }} />)}
+              </div>
+              <ul className="mt-6 space-y-2.5">
+                {m.mix.map((w, k) => ({ w, k })).sort((a, b) => b.w - a.w).slice(0, 3).map(({ k }, rank) => (
+                  <li key={k} className="flex items-center gap-3 text-[15px]">
+                    <span className="size-3 rounded-sm" style={{ background: mixKeys[k].c }} aria-hidden />
+                    <span className={rank === 0 ? "font-bold text-charcoal" : "text-ink"}>{mixKeys[k].k}</span>
+                    {rank === 0 && <span className="ml-auto rounded-full bg-red/10 px-2.5 py-0.5 text-[12px] font-bold text-red">집중</span>}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+        <div className="reveal mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-mute">
+          {mixKeys.map((m) => <span key={m.k} className="flex items-center gap-2"><span className="size-3 rounded-sm" style={{ background: m.c }} aria-hidden />{m.k}</span>)}
+          <span className="w-full pt-2 lg:ml-auto lg:w-auto lg:pt-0">※ 이해를 돕기 위한 구성 예시이며, 실제 제안은 진단 후 달라집니다.</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- 키워드 흐르는 띠 ---------------- */
+export function KeywordMarquee() {
+  const words = ["네이버 플레이스", "AI 검색 최적화", "병원 브랜딩", "구글 비즈니스 프로필", "진료과목 랜딩페이지", "AEO·GEO", "숏폼 영상", "월간 성과 리포트", "의료광고 사전 점검", "구조화 데이터"];
+  const row = [...words, ...words];
+  return (
+    <div className="overflow-hidden border-y border-charcoal bg-charcoal py-5 text-white" aria-hidden>
+      <div className="marquee flex w-max gap-10 whitespace-nowrap">
+        {row.map((w, i) => (
+          <span key={i} className="flex items-center gap-10 text-[18px] font-bold md:text-[22px]">{w}<span className="size-2 rounded-full bg-red" /></span>
+        ))}
+      </div>
     </div>
   );
 }

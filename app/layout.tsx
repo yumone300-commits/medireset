@@ -17,7 +17,10 @@ export const metadata: Metadata = {
   authors: [{ name: siteConfig.company.ceo }],
   publisher: siteConfig.company.legalName,
   formatDetection: { telephone: false },
-  icons: { icon: "/favicon.svg" },
+  icons: {
+    icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/favicon.svg", type: "image/svg+xml" }, { url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
   verification: {
     ...(googleSiteVerification ? { google: googleSiteVerification } : {}),
     ...(naverSiteVerification ? { other: { "naver-site-verification": naverSiteVerification } } : {}),

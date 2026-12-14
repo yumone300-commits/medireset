@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import ArrowLink from "@/components/ArrowLink";
-import { HeroVisual, TrustBar, IconTile, problemIcons } from "@/components/visuals";
+import { BudgetMixSection, CompareSection, HeroVisual, IconTile, KeywordMarquee, StatsBand, TrustBar, problemIcons } from "@/components/visuals";
 import SelfCheck from "@/components/SelfCheck";
 import ContactForm from "@/components/ContactForm";
 import CeoSection from "@/components/CeoSection";
@@ -88,8 +88,15 @@ export default async function Home() {
       {/* 03 DIFFERENCE */}
       <DifferenceSection />
 
+      {/* 03-1 비교표 */}
+      <CompareSection />
+
       {/* 04 SERVICE */}
       <ServiceSection />
+
+      {/* 04-1 예산 구성 예시 */}
+      <BudgetMixSection />
+      <KeywordMarquee />
 
       {/* 05 SPECIALTY */}
       <SpecialtySection />
@@ -99,6 +106,9 @@ export default async function Home() {
 
       {/* 07 PROCESS */}
       <ProcessSection />
+
+      {/* 07-1 숫자 지표 */}
+      <StatsBand />
 
       {/* 08 PERFORMANCE */}
       <PerformanceSection />
