@@ -204,6 +204,9 @@ async function listPostsRaw(opts: { publishedOnly?: boolean }): Promise<Post[]> 
     if (opts.publishedOnly) posts = posts.filter((p) => p.published);
   }
   // 코드로 관리하는 공개 글을 합칩니다(같은 slug 는 DB 가 우선).
+  // DB 글에 대표 이미지가 없으면 같은 slug 의 코드 관리 글 이미지를 사용합니다.
+  const seedCover = new Map(publishedPosts.map((p) => [p.slug, p.cover]));
+  posts = posts.map((p) => (p.cover ? p : { ...p, cover: seedCover.get(p.slug) ?? null }));
   const have = new Set(posts.map((p) => p.slug));
   posts = [...posts, ...publishedPosts.filter((p) => !have.has(p.slug))];
   return posts.sort((a, b) => (b.published_at || b.updated_at).localeCompare(a.published_at || a.updated_at));
@@ -214,7 +217,8 @@ export async function getPost(slug: string): Promise<Post | null> {
   if (storeBackend === "supabase") {
     try {
       const rows = await sb<Post[]>(`posts?slug=eq.${encodeURIComponent(slug)}&select=*`, { revalidate: 60, tags: ["posts"] });
-      return rows[0] || fallback;
+      const row = rows[0];
+      return row ? { ...row, cover: row.cover || fallback?.cover || null } : fallback;
     } catch (e) { console.error("[posts] get failed", e); return fallback; }
   }
   return (await readLocal()).posts.find((p) => p.slug === slug) || fallback;

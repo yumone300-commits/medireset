@@ -72,3 +72,12 @@ input[type="range"].mr-range::-moz-range-thumb { width: 18px; height: 18px; back
   .js .reveal, .js .mask { opacity: 1; transform: none; }
   .js .mask > .mask-inner { clip-path: none; }
 }
+
+/* 히어로 예시 화면 카드: 등장 후 천천히 떠 있는 효과 */
+@keyframes hv-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes hv-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+.hv-card { animation: hv-in .9s cubic-bezier(.2,.8,.2,1) both, hv-float 7s ease-in-out infinite; animation-delay: .3s, var(--fd, 0s); }
+.hv-card:nth-of-type(2) { animation-delay: .45s, var(--fd, 0s); }
+.hv-card:nth-of-type(3) { animation-delay: .6s, var(--fd, 0s); }
+.hv-card:nth-of-type(4) { animation-delay: .75s, var(--fd, 0s); }
+.hv-line { stroke-dasharray: 320; animation: spin-in 1.6s cubic-bezier(.6,0,.2,1) 1s both; }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import ArrowLink from "./ArrowLink";
 import SectionHead from "./SectionHead";
+import { AiConceptMock, AiMini, DiagnosisMini, IconTile, ReportDashboard, differenceIcons, processIcons, serviceIcons, specialtyIcons } from "./visuals";
 import { differences, faqs, performanceItems, processSteps, services, specialties } from "@/lib/content";
 
 /* ---------------- DIFFERENCE ---------------- */
@@ -15,8 +16,8 @@ export function DifferenceSection() {
         </div>
         <ol className="mt-16 md:mt-24 border-t border-white/15">
           {differences.map((d, i) => (
-            <li key={d.no} className="reveal group grid gap-4 border-b border-white/15 py-10 md:grid-cols-[120px_1fr_1.1fr] md:items-baseline md:gap-10 md:py-14" style={{ ["--d" as string]: `${i * 80}ms` }}>
-              <span className="font-en text-[15px] font-semibold text-white/40">{d.no}</span>
+            <li key={d.no} className="reveal group grid gap-4 border-b border-white/15 py-10 md:grid-cols-[120px_1fr_1.1fr] md:items-center md:gap-10 md:py-14" style={{ ["--d" as string]: `${i * 80}ms` }}>
+              <span className="flex items-center gap-4 md:flex-col md:items-start"><IconTile icon={differenceIcons[d.en]} tone="red" size="lg" /><span className="font-en text-[15px] font-semibold text-white/40">{d.no}</span></span>
               <h3 className="font-en text-[44px] font-extrabold leading-none tracking-[-0.04em] text-white! transition-colors group-hover:text-red! md:text-[72px]">{d.en}</h3>
               <div>
                 <p className="text-[20px] font-bold text-white md:text-[24px]">{d.title}</p>
@@ -55,13 +56,15 @@ export function ServiceSection({ headingLevel = "h2" }: { headingLevel?: "h1" | 
           {[services[0], services[4]].map((s) => (
             <Link key={s.slug} href={s.slug === "ai-marketing" ? "/ai-marketing" : `/services/${s.slug}`} className={`reveal group relative flex min-h-[420px] flex-col justify-between overflow-hidden p-8 md:p-12 transition-colors ${s.slug === "ai-marketing" ? "bg-charcoal text-white" : "bg-paper"}`}>
               <div className="flex items-start justify-between">
-                <span className={`font-en text-[15px] font-semibold ${s.slug === "ai-marketing" ? "text-white/50" : "text-mute"}`}>{s.no} — {s.en}</span>
+                <span className="flex items-center gap-3"><IconTile icon={serviceIcons[s.slug]} tone={s.slug === "ai-marketing" ? "red" : "dark"} size="sm" /><span className={`font-en text-[15px] font-semibold ${s.slug === "ai-marketing" ? "text-white/50" : "text-mute"}`}>{s.no} — {s.en}</span></span>
                 <ArrowUpRight className="size-8 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-red" aria-hidden />
               </div>
-              <span aria-hidden className={`pointer-events-none absolute -right-4 top-1/2 -translate-y-1/2 font-en text-[180px] font-extrabold leading-none tracking-[-0.06em] ${s.slug === "ai-marketing" ? "text-white/[0.05]" : "text-charcoal/[0.05]"}`}>{s.no}</span>
+              <div aria-hidden className="relative mx-auto my-8 w-full max-w-[300px] md:absolute md:right-8 md:top-16 md:my-0 md:w-[38%] md:max-w-[240px]">
+                {s.slug === "ai-marketing" ? <AiMini /> : <DiagnosisMini />}
+              </div>
               <div className="relative">
                 <h3 className={`text-[30px] font-bold md:text-[40px] ${s.slug === "ai-marketing" ? "text-white!" : ""}`}>{s.title}</h3>
-                <p className={`mt-4 max-w-[460px] text-[16px] leading-[1.75] ${s.slug === "ai-marketing" ? "text-white/70" : "text-mute"}`}>{s.lead}</p>
+                <p className={`mt-4 max-w-[460px] md:max-w-[52%] text-[16px] leading-[1.75] ${s.slug === "ai-marketing" ? "text-white/70" : "text-mute"}`}>{s.lead}</p>
                 <ul className="mt-7 flex flex-wrap gap-2">
                   {s.items.map((it) => (
                     <li key={it} className={`border px-3 py-1.5 text-[13px] ${s.slug === "ai-marketing" ? "border-white/25 text-white/80" : "border-charcoal/15 text-ink"}`}>{it}</li>
@@ -76,8 +79,8 @@ export function ServiceSection({ headingLevel = "h2" }: { headingLevel?: "h1" | 
         <ul className="border-b border-line">
           {services.filter((s) => !["diagnosis", "ai-marketing"].includes(s.slug)).map((s, i) => (
             <li key={s.slug} className="reveal border-t border-line first:border-t-0" style={{ ["--d" as string]: `${i * 60}ms` }}>
-              <Link href={`/services/${s.slug}`} className="group grid items-center gap-3 py-8 md:grid-cols-[100px_1.1fr_1.4fr_48px] md:gap-8 md:py-10">
-                <span className="font-en text-[15px] font-semibold text-mute">{s.no}</span>
+              <Link href={`/services/${s.slug}`} className="group grid items-center gap-3 py-8 md:grid-cols-[120px_1.1fr_1.4fr_48px] md:gap-8 md:py-10">
+                <span className="flex items-center gap-3"><IconTile icon={serviceIcons[s.slug]} tone="light" size="sm" className="group-hover:bg-red group-hover:text-white" /><span className="font-en text-[15px] font-semibold text-mute">{s.no}</span></span>
                 <h3 className="text-[24px] font-bold transition-colors group-hover:text-red md:text-[30px]">{s.title}</h3>
                 <p className="text-[15px] leading-[1.7] text-mute">{s.items.join(" · ")}</p>
                 <span className="hidden size-12 items-center justify-center border border-line transition-colors group-hover:border-red group-hover:bg-red group-hover:text-white md:flex"><ArrowRight className="size-5" aria-hidden /></span>
@@ -107,7 +110,10 @@ export function SpecialtySection({ headingLevel = "h2" }: { headingLevel?: "h1" 
           {specialties.map((s, i) => (
             <li key={s.slug} className="reveal bg-white" style={{ ["--d" as string]: `${(i % 3) * 70}ms` }}>
               <Link href={`/specialty/${s.slug}`} className="group relative flex h-full min-h-[180px] md:min-h-[260px] flex-col justify-between overflow-hidden p-8 transition-colors duration-300 hover:bg-charcoal">
-                <span className="font-en text-[13px] font-semibold tracking-[0.12em] text-mute group-hover:text-white/50">{String(i + 1).padStart(2, "0")} / {s.en}</span>
+                <span className="flex items-start justify-between gap-4">
+                  <span className="font-en text-[13px] font-semibold tracking-[0.12em] text-mute group-hover:text-white/50">{String(i + 1).padStart(2, "0")} / {s.en}</span>
+                  <IconTile icon={specialtyIcons[s.slug]} tone="light" className="group-hover:bg-red group-hover:text-white" />
+                </span>
                 <div>
                   <h3 className="text-[30px] font-bold transition-colors group-hover:text-white!">{s.name} 마케팅</h3>
                   <p className="mt-3 text-[15px] leading-[1.7] text-mute group-hover:text-white/70">{s.headline}</p>
@@ -163,20 +169,7 @@ export function AiSection({ headingLevel = "h2", showCta = true }: { headingLeve
             <span className="eyebrow text-white/60">CONCEPT EXAMPLE</span>
             <span>※ 실제 AI 서비스의 답변 화면이 아닌, 검색 환경 변화를 설명하기 위한 개념 예시입니다.</span>
           </figcaption>
-          <div className="grid gap-6 md:grid-cols-[1fr_1.4fr]">
-            <div className="border border-white/15 p-5">
-              <p className="text-[12px] font-semibold tracking-wide text-white/40">환자의 질문</p>
-              <p className="mt-2 text-[17px] leading-[1.6] text-white">"무릎이 계단 내려갈 때만 아픈데, 우리 동네에서 어떤 병원에 가 보면 좋을까?"</p>
-            </div>
-            <div className="border border-white/15 p-5">
-              <p className="text-[12px] font-semibold tracking-wide text-white/40">AI가 답변을 만들 때 참고하는 정보 (예시)</p>
-              <ul className="mt-3 grid gap-2 text-[15px] text-white/80 sm:grid-cols-2">
-                {["병원 홈페이지의 진료 정보", "지도·플레이스의 위치·진료시간", "질문에 답하는 정보성 콘텐츠", "일관된 병원명·진료과목 정보"].map((t) => (
-                  <li key={t} className="flex items-start gap-2"><span className="mt-2 size-1.5 shrink-0 bg-red" aria-hidden />{t}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <AiConceptMock />
         </figure>
 
         <ul className="mt-16 grid gap-px border border-white/15 bg-white/15 md:grid-cols-2 lg:grid-cols-4">
@@ -226,10 +219,10 @@ export function ProcessSection({ headingLevel = "h2" }: { headingLevel?: "h1" | 
           <H id="process-title" className="h-section">마케팅에도<br />체계적인 프로세스가 필요합니다.</H>
         </div>
         <ol className="relative mt-16 grid gap-0 lg:mt-24 lg:grid-cols-6">
-          <span aria-hidden className="absolute left-[7px] top-2 bottom-2 w-px bg-line lg:left-0 lg:right-0 lg:top-[7px] lg:bottom-auto lg:h-px lg:w-auto" />
+          <span aria-hidden className="absolute left-[23px] top-2 bottom-2 w-px bg-line lg:left-0 lg:right-0 lg:top-[23px] lg:bottom-auto lg:h-px lg:w-auto" />
           {processSteps.map((s, i) => (
-            <li key={s.no} className="reveal relative pb-10 pl-10 lg:pb-0 lg:pl-0 lg:pr-6 lg:pt-12" style={{ ["--d" as string]: `${i * 90}ms` }}>
-              <span aria-hidden className={`absolute left-0 top-1 size-[15px] border-2 lg:top-0 ${i === 0 ? "border-red bg-red" : "border-charcoal bg-white"}`} />
+            <li key={s.no} className="reveal relative pb-10 pl-16 lg:pb-0 lg:pl-0 lg:pr-6 lg:pt-20" style={{ ["--d" as string]: `${i * 90}ms` }}>
+              <span className="absolute left-0 top-0 rounded-full bg-white ring-8 ring-white"><IconTile icon={processIcons[s.en]} tone={i === 0 ? "red" : "dark"} /></span>
               <p className="font-en text-[13px] font-semibold tracking-[0.12em] text-mute">STEP {s.no}</p>
               <p className="mt-2 font-en text-[22px] font-extrabold tracking-[-0.02em] text-charcoal">{s.en}</p>
               <h3 className="mt-3 text-[17px] font-bold leading-[1.45]">{s.title}</h3>
@@ -254,25 +247,7 @@ export function PerformanceSection() {
           <div className="mt-10"><ArrowLink href="/services/performance" variant="outline">성과관리 서비스 보기</ArrowLink></div>
         </div>
         <div className="reveal">
-          {/* 샘플 보고서 구조 (수치 없음) */}
-          <div className="border border-line bg-white">
-            <div className="flex items-center justify-between border-b border-line px-6 py-4">
-              <p className="font-en text-[13px] font-bold tracking-[0.12em] text-charcoal">MONTHLY REPORT</p>
-              <span className="bg-paper px-2 py-1 text-[12px] font-semibold text-mute">샘플 보고서 구성 · 수치 미포함</span>
-            </div>
-            <ul className="grid sm:grid-cols-2">
-              {performanceItems.map((p, i) => (
-                <li key={p.en} className={`border-line p-6 ${i % 2 === 0 ? "sm:border-r" : ""} ${i < 4 ? "border-b" : i === 4 ? "border-b sm:border-b-0" : ""}`}>
-                  <p className="font-en text-[12px] font-bold tracking-[0.12em] text-red">{String(i + 1).padStart(2, "0")} {p.en}</p>
-                  <h3 className="mt-2 text-[18px] font-bold">{p.title}</h3>
-                  <p className="mt-2 text-[14px] leading-[1.7] text-mute">{p.body}</p>
-                  <div aria-hidden className="mt-4 flex h-8 items-end gap-1">
-                    {[3, 5, 4, 6, 5, 7].map((h, k) => <span key={k} className="w-full bg-line" style={{ height: `${h * 12}%` }} />)}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ReportDashboard items={performanceItems} />
           <p className="mt-3 text-[13px] text-mute">※ 위 그래프는 보고서 구성을 설명하기 위한 형태 예시이며 실제 성과 데이터가 아닙니다.</p>
         </div>
       </div>

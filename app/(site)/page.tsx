@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import ArrowLink from "@/components/ArrowLink";
-import HeroGraphic from "@/components/HeroGraphic";
+import { HeroVisual, TrustBar, IconTile, problemIcons } from "@/components/visuals";
 import SelfCheck from "@/components/SelfCheck";
 import ContactForm from "@/components/ContactForm";
 import CeoSection from "@/components/CeoSection";
@@ -45,16 +45,11 @@ export default async function Home() {
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-[640px] lg:-mr-6">
-            <HeroGraphic />
+            <HeroVisual />
           </div>
         </div>
-        <div className="mt-10 border-t border-charcoal/15 lg:mt-4">
-          <ul className="container-x flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-7 font-en text-[15px] font-bold tracking-[0.16em] text-charcoal md:text-[18px]" aria-label="메디리셋 핵심 가치">
-            {["STRATEGY", "DATA", "AI", "BRANDING", "PERFORMANCE"].flatMap((k, i) => [
-              ...(i > 0 ? [<li key={`s${i}`} aria-hidden className="hidden text-red md:block">/</li>] : []),
-              <li key={k}>{k}</li>,
-            ])}
-          </ul>
+        <div className="mt-10 border-t border-charcoal/15 bg-white lg:mt-4">
+          <TrustBar />
         </div>
       </section>
 
@@ -70,7 +65,10 @@ export default async function Home() {
               <li key={p.no} className="reveal bg-white" style={{ ["--d" as string]: `${(i % 3) * 70}ms` }}>
                 <Link href={p.href} className="group flex h-full min-h-[170px] md:min-h-[220px] flex-col justify-between p-8 transition-colors duration-300 hover:bg-red md:p-10">
                   <div className="flex items-start justify-between">
-                    <span className="font-en text-[40px] font-extrabold leading-none tracking-[-0.04em] text-line transition-colors group-hover:text-white/40">{p.no}</span>
+                    <span className="flex items-center gap-4">
+                      <IconTile icon={problemIcons[p.no]} tone="light" className="group-hover:bg-white group-hover:text-red" />
+                      <span className="font-en text-[15px] font-bold tracking-[0.08em] text-mute transition-colors group-hover:text-white/70">{p.no}</span>
+                    </span>
                     <ArrowUpRight className="size-6 text-charcoal transition-all group-hover:text-white" aria-hidden />
                   </div>
                   <div>
